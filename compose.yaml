@@ -1,0 +1,45 @@
+
+# Servicios de la aplicación
+services:
+
+  # API Python que entrega los documentos
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      - APP_ENV=${APP_ENV:-local}
+    networks:
+      - red_interna
+    volumes:
+      - datos_api:/app/datos
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Página web que se comunica con la API
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - red_interna
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# Red privada entre los contenedores
+networks:
+  red_interna:
+    driver: bridge
+
+# Volumen preparado para datos de la API
+volumes:
+  datos_api:

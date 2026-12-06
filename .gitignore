@@ -1,0 +1,13 @@
+# Configuración local
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Capturas del informe
+evidencias/
+
+# Configuración personal del editor
+.vscode/

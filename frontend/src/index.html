@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Documentos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>Catálogo de Documentos Internos</h1>
+        <p>Unidad Administrativa - Consulta de documentos</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Documentos disponibles</h2>
+            <div id="documentos">Cargando documentos...</div>
+        </section>
+
+        <section>
+            <h2>Estado del servicio</h2>
+            <p id="estado">Verificando...</p>
+        </section>
+    </main>
+
+    <script>
+
+        async function cargarDocumentos() {
+            try {
+                const respuesta = await fetch('/api/documentos');
+                if (!respuesta.ok) throw new Error('Error al consultar documentos');
+                const documentos = await respuesta.json();
+
+                document.getElementById('documentos').innerHTML =
+                    documentos.map(doc =>
+                        `<p>${doc.nombre} - Categoría: ${doc.categoria}</p>`
+                    ).join('');
+
+                const estado = await fetch('/health');
+                if (!estado.ok) throw new Error('Servicio no disponible');
+                document.getElementById('estado').textContent = 'Servicio disponible';
+            } catch (error) {
+                document.getElementById('estado').textContent = 'Error de conexión';
+            }
+        }
+
+        cargarDocumentos();
+    </script>
+</body>
+</html>
